@@ -1,0 +1,2 @@
+Hello! This file is inside the Mini Shell demo sandbox.
+Commands like 'cat welcome.txt' execute via fork() and execvp() in C.

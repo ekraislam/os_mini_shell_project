@@ -1,0 +1,262 @@
+Department of
+Computer Science and Engineering
+
+Title: Thread Management
+
+Operating System Lab
+CSE 310
+
+Green University of Bangladesh
+
+2 THREADS AND PROCESS
+
+1 Objective(s)
+
+• To gather knowledge of threads.
+
+• To learn about efficient multitasking and resource management
+
+2 Threads and process
+
+GNU/Linux presents two fundamental types of processes. These are kernel threads and user processes. Mul-
+tithreaded applications are a useful paradigm for system development because they offer many facilities not
+available to traditional GNU/Linux processes. Both processes and threads have control flows and can run
+concurrently, but they differ in some very distinct ways. Threads, for example, share data, where processes
+explicitly don’t. When a thread is created, the only new element created is a stack that is unique for the thread.
+The code and global data are common between the threads. The shared data aspect of threads is probably
+the most difficult to design around, but it is also powerful and can lead to simpler applications with higher
+performance. The threads API returns 0 on success but a positive value to indicate an error.
+
+2.1 The pthreads API
+
+All multithreaded programs must make the pthread function prototypes and symbols available for use. This
+is accomplished by including the pthread standard header. All multithreaded applications must create threads
+and ultimately destroy them. The pthread_create function permits the creation of a new thread, whereas
+pthread_exit allows a thread to terminate itself. To create a new thread, you call pthread_create and associate
+your pthread_t object with a function (start_routine).
+
+Most languages have the concept of loops: If we want to repeat a task twenty times, we don’t want to have
+to type in the code twenty times, with maybe a slight change each time. As a result, we have for, until and
+while loops in the Bourne shell. This has somewhat fewer features than other languages, but nobody claims
+that shell programming has the power of C.
+
+2.1.1 Creating a Thread with pthread_create
+
+1
+2 #include <pthread.h>
+3 #include <stdlib.h>
+4 #include <stdio.h>
+5 #include <string.h>
+6 #include <errno.h>
+7
+8 int main()
+9 {
+10 int ret;
+11
+12 pthread_t mythread;
+13
+14 ret = pthread_create( &mythread, NULL, myThread, NULL );
+15 if (ret != 0) {
+16
+17
+18
+19
+20 }
+21 return 0;
+22
+23 }
+
+exit(−1);
+
+printf( " C a n t create pthread (%s)\n", strerror(errno) );
+
+The pthread_create function returns zero if successful; otherwise, a nonzero value is returned.
+
+1
+
+© Dept. of Computer Science and Engineering, GUB
+
+2.2 THREAD MANAGEMENT
+
+2 THREADS AND PROCESS
+
+2.1.2 Terminating a Thread with pthread_exit
+
+1
+2 void *myThread( void *arg )
+3 {
+4
+5
+6
+7
+8 }
+
+/* Terminate the thread */
+pthread_exit( NULL );
+
+printf (*Thread ran! \n") ;
+
+The exit value presented to pthread_exit must not be of local scope; otherwise, it won’t exist after the
+
+thread is destroyed. The pthread_exit function does not return.
+
+2.2 THREAD MANAGEMENT
+
+Before digging into thread synchronization and coordination, it’s time to look at a couple of miscellaneous
+thread functions that can be of use.
+
+2.2.1 Retrieving the pthread_t Handle with pthread_self
+
+The first is the pthread_self function. It can be used by a thread to retrieve its unique identifier. The thread
+itself can also retrieve this identifier by calling pthread_self.
+
+1 void *myThread( void *arg )
+2 {
+3
+4 pthread_t pt;
+5
+6 pt = pthread_self();
+7
+8 printf("Thread % ran\n", (int)pt );
+9
+10 pthread_exit( NULL );
+11
+12 }
+
+2.2.2 Providing a Single-Use Initialization Function with pthread_once
+
+Most applications require some type of initialization, but with threaded applications, the job can be difficult. The
+pthread_once function allows a developer to create an initialization routine that is invoked for a multithreaded
+application only once (even though multiple threads might attempt to invoke it).
+
+1 #include <pthread.h>
+2 pthread_once_t my_init_mutex = pthread_once_init;
+3 void initialize_app( void )
+4
+5 {
+6
+7 /* Single−time init here */
+8
+9 }
+10
+11 void *myThread( void *arg )
+12 {
+13 ....
+14 pthread_once( &my _init_mutex, initialize_app );
+15 ....
+16 }
+
+2
+
+© Dept. of Computer Science and Engineering, GUB
+
+2.3 THREAD SYNCHRONIZATION
+
+2 THREADS AND PROCESS
+
+2.3 THREAD SYNCHRONIZATION
+
+The ability to synchronize threads is an important aspect of multithreaded application development. The most
+basic method is the ability for the creator thread to wait for the created thread to finish (otherwise known as
+a join). This activity is provided by the pthread_join API function
+
+2.3.1 Joining Threads with pthread_join
+
+When called, the pthread_join call suspends the calling thread until a join is complete. When the join is
+done, the caller receives the joined thread’s termination status as the return from pthread_join. A thread is
+automatically joinable when using the default attributes of pthread_create. If the attribute for the thread is
+defined as detached, then the thread can’t be joined (because it’s detached from the creating thread).
+
+printf("Thread %d started\n", (int) arg );
+pthread_exit(arg);
+
+1 #include <pthread.h>
+2 #include <stdlib.h>
+3 #include <stdio.h>
+4 void *myThread(void *arg)
+5 {
+6
+7
+8 }
+9 #define MAX_THREADS 5
+10 int main()
+11 {
+12 int ret, i, status;
+13 pthread_t threadIds[MAX_THREADS];
+14 for (i = 0; i < MAX_THREADS ; i++) {
+15
+16
+17
+18
+19
+20 }
+21 for (i = 0; i < MAX_THREADS ; i++) {
+22 ret = pthread_join( threadIds[i], (void **)&status );
+23 if (ret != 0) {
+24
+25 }
+26 else {
+27
+28 }
+29 }
+30 return 0;
+31 }
+
+printf("Status = %d\n", status );
+
+}
+
+printf("Error joining thread %d\n", (int) threadIds[i]);
+
+ret = pthread_create( &threadIds[i], NULL, myThread, (void *)i );
+if (ret != 0) {
+printf("Error creating thread %d\n", (int) threadIds[i]);
+}
+
+2.3.2 Detaching a Thread from Within with pthread_detach
+
+When this thread exits, all resources are immediately freed (as it’s detached and will never be joined by
+another thread). The pthread_detach function returns zero on success, nonzero if an error occurs. GNU/Linux
+automatically places a newly created thread into the joinable state. This is not the case in other implementations,
+which can default to detached.
+
+1 void *myThread( void *arg )
+2 {
+3 printf( "Thread %d started\n", (int)arg );
+4
+5 pthread_detach( pthread_self() );
+6
+7 pthread_exit( arg );
+8 }
+
+3
+
+© Dept. of Computer Science and Engineering, GUB
+
+3 Lab Task (Please implement yourself and show the output to the
+
+6 POLICY
+
+instructor)
+
+• Implement Dining Philosophers Problem using threads
+
+4 Lab Exercise (Submit as a report)
+
+• Implement producer-consumer problem using threads.
+
+5 Discussion Conclusion
+
+Based on the focused objective(s) to understand thread management, the additional lab exercise made me more
+confident in the fulfillment of the objectives(s).
+
+6 Policy
+
+Copying from the internet, classmates, seniors, or from any other source is strongly prohibited. 100% marks
+will be deducted if any such copying is detected
+
+4
+
+© Dept. of Computer Science and Engineering, GUB
+
+

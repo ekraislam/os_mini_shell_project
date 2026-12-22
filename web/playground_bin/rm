@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# rm wrapper for the Linux Playground (see _guard.sh)
+. "$(dirname "$(readlink -f "$0")")/_guard.sh"
+pg_guard_paths rm "$@" || exit 1
+pg_exec_real rm "$@"

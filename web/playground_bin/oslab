@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# oslab — Control the Mini Shell & 70-Experiment OS Lab UI straight from a real Linux PTY!
+# Works identically inside both /bin/bash and your compiled C ./minishell.
+
+if [ $# -eq 0 ] || [ "$1" = "help" ] || [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    printf '\033[1;36m╔══════════════════════════════════════════════════════════════╗\033[0m\n'
+    printf '\033[1;36m║  oslab — Control Dashboard GUI from Linux Terminal (PTY)     ║\033[0m\n'
+    printf '\033[1;36m╠══════════════════════════════════════════════════════════════╣\033[0m\n'
+    printf '  \033[1;32moslab open PROG-01\033[0m     Open experiment in Lab Studio (CMD/SH/PROG)\n'
+    printf '  \033[1;32moslab run PROG-01\033[0m      Compile & run experiment in Lab Studio\n'
+    printf '  \033[1;32moslab done PROG-01\033[0m     Toggle completion badge for experiment\n'
+    printf '  \033[1;32moslab viva PROG-01\033[0m     Open Viva Q&A for experiment\n'
+    printf '  \033[1;32moslab list [c|sh|cmd]\033[0m  Filter 70 experiments catalogue\n'
+    printf '  \033[1;32moslab search <text>\033[0m    Search experiments by title/manual\n'
+    printf '  \033[1;32moslab report\033[0m           Open Export PDF Lab Report dialog\n'
+    printf '  \033[1;32moslab theme [dark|light]\033[0m Switch dashboard UI theme\n'
+    printf '  \033[1;32moslab goto terminal\033[0m    Switch to Tab 1 (C Mini Shell Trace)\n'
+    printf '  \033[1;32moslab goto studio\033[0m      Switch to Tab 2 (70 Lab Studio)\n'
+    printf '  \033[1;32moslab goto linux\033[0m       Switch to Tab 3 (Linux Playground)\n'
+    printf '\033[1;36m╚══════════════════════════════════════════════════════════════╝\033[0m\n'
+    exit 0
+fi
+
+cmd_str="$*"
+# Emit OSC 777 escape sequence intercepted by xterm.js in playground.js
+printf '\033]777;oslab;%s\007' "$cmd_str"
+printf '\033[1;32m[oslab]\033[0m Dispatched to UI -> \033[1m%s\033[0m\n' "$cmd_str"

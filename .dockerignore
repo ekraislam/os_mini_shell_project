@@ -1,0 +1,28 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local C build artifacts (rebuilt inside the container)
+*.o
+*.out
+minishell
+
+# Runtime state & local user data
+web/workspaces/
+web/completed_experiments.json
+web/completed_experiments.json.tmp
+web/linux_playground/.bash_history
+web/linux_playground/.students_d5.db
+web/linux_playground/.local/
+web/linux_playground/hello
+web/linux_playground/fork_demo
+
+# Tests / editor / Windows-only files
+.git/
+.vscode/
+*.bat
+.DS_Store
+Thumbs.db

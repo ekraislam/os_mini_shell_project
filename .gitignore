@@ -1,0 +1,27 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# C Build Artifacts
+*.o
+*.out
+minishell
+
+# Runtime Workspaces & Local Playground State
+web/workspaces/
+web/completed_experiments.json
+web/completed_experiments.json.tmp
+web/linux_playground/.bash_history
+web/linux_playground/.students_d5.db
+web/linux_playground/.local/
+web/linux_playground/hello
+web/linux_playground/fork_demo
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/

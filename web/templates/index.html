@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Shell — GUB OS Lab</title>
+  <link rel="icon" type="image/png" href="/static/img/gub-leaf.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("os_lab_theme_v1") || "light";
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        var fs = parseInt(localStorage.getItem("os_lab_code_font_v1") || "16", 10);
+        if (fs >= 13 && fs <= 22) document.documentElement.style.setProperty("--code-font-size", fs + "px");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/vendor/xterm/xterm.css" />
+  <link rel="stylesheet" href="/static/css/style.css?v=7.6" />
+  <link rel="stylesheet" href="/static/css/playground.css?v=3.7" />
+</head>
+
+<body data-playground-token="{{ playground_token }}" data-playground-supported="{{ 'true' if playground_supported else 'false' }}" data-public-demo="{{ 'true' if public_demo else 'false' }}">
+
+  <!-- ── Top Header Navigation Bar ────────────────────────────────────────── -->
+  <header class="top-nav" role="banner">
+    <div class="nav-container">
+
+      <!-- Brand & Project Info -->
+      <div class="brand-group">
+        <div class="brand-logo" title="Green University of Bangladesh">
+          <img src="/static/img/gub-leaf.png" alt="Green University of Bangladesh" class="brand-logo-img" />
+        </div>
+        <div class="brand-meta">
+          <h1 class="brand-title">Mini Shell</h1>
+          <span class="brand-subtitle">GUB &middot; CSE 402 &middot; OS Lab</span>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav class="mode-tabs" aria-label="Dashboard Views">
+        <button type="button" class="mode-tab-btn active" id="tabTerminalBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          Mini Shell Terminal
+        </button>
+        <button type="button" class="mode-tab-btn" id="tabStudioBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          Linux OS Lab Studio
+        </button>
+        <button type="button" class="mode-tab-btn" id="tabPlaygroundBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          Linux Playground
+        </button>
+      </nav>
+
+      <!-- Live System Status & Unified Utility Capsule -->
+      <div class="nav-badges" aria-label="System Status and Tools">
+        <div class="status-indicator" title="C99 Mini Shell Binary Status">
+          <span class="status-pulse-dot" id="statusDot"></span>
+          <span id="statusLabel">Checking...</span>
+        </div>
+
+        <div class="nav-tools-capsule" role="toolbar" aria-label="Dashboard Utilities">
+          <button type="button" class="btn-nav-cli" id="cmdBarToggleBtn"
+            aria-expanded="false" aria-controls="globalCmdBar"
+            title="Toggle App Command Bar (Ctrl + K or Ctrl + `)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span>OS CLI</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
+          <span class="nav-cap-sep" aria-hidden="true"></span>
+          <button type="button" class="btn-nav-theme" id="themeToggleBtn"
+            title="Switch between Warm Light and Soft Dark theme" aria-label="Toggle color theme">
+            <span id="themeToggleIcon" aria-hidden="true"></span>
+            <span id="themeToggleLabel" class="sr-only">Dark</span>
+          </button>
+          <span class="nav-cap-sep" aria-hidden="true"></span>
+          <button type="button" class="btn-nav-reset" id="globalResetBtn" title="Reset Lab (Progress or Full Reset)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ── Main Content Area ────────────────────────────────────────────────── -->
+  <main class="app-container">
+
+    <!-- =====================================================================
+         VIEW 1: MINI SHELL INTERACTIVE TERMINAL
+         ===================================================================== -->
+    <section class="view-section active" id="viewTerminal">
+
+      <div class="minishell-workbench">
+
+        <!-- Left Column: Interactive Terminal Window -->
+        <article class="terminal-window" aria-label="Interactive Terminal">
+          <!-- Window Header Bar -->
+          <div class="window-bar">
+            <div class="window-controls">
+              <span class="win-btn win-close"></span>
+              <span class="win-btn win-min"></span>
+              <span class="win-btn win-max"></span>
+            </div>
+            <div class="window-tab">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span>minishell</span>
+            </div>
+            <button type="button" class="btn-clear" id="clearBtn" title="Clear terminal (Ctrl+L)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Clear</span>
+            </button>
+          </div>
+
+          <!-- Terminal Output Screen -->
+          <div class="terminal-screen" id="termOutput" role="log" aria-live="polite">
+            <div class="term-welcome-banner">
+              <div class="banner-heading" id="termCwdBanner">minishell &middot; demo_sandbox/</div>
+              <div class="banner-sub">
+                C99 POSIX Shell via <code>fork()</code> &rarr; <code>execvp()</code> &rarr; <code>waitpid()</code>.
+                Supports quotes <code>"..."</code>, pipes <code>|</code>, redirection <code>&gt; &lt;</code>, and
+                bounded <code>cd</code>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Command Input Bar -->
+          <form class="terminal-input-bar" id="cmdForm" autocomplete="off">
+            <label class="term-prompt-prefix" for="cmdInput">
+              <span id="termPromptLabel">minishell&gt;</span>
+            </label>
+            <input type="text" id="cmdInput" class="cmd-input"
+              placeholder="Try: ls -l | wc -l, cat README.md  (↑↓ history)" autocomplete="off"
+              autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <div class="input-actions">
+              <span class="kbd-hint">&crarr;</span>
+              <button type="submit" class="btn-run" id="runBtn">
+                <span>Run</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Command Chips (1-click instant demo essentials) -->
+          <div class="terminal-quick-bar" aria-label="Quick Commands">
+            <span class="quick-bar-label">Quick</span>
+            <button type="button" class="qchip" data-cmd="help">help</button>
+            <button type="button" class="qchip" data-cmd="pwd">pwd</button>
+            <button type="button" class="qchip" data-cmd="ls -l">ls -l</button>
+            <button type="button" class="qchip" data-cmd="date">date</button>
+            <button type="button" class="qchip" data-cmd="whoami">whoami</button>
+            <button type="button" class="qchip" data-cmd='echo "Hello from Mini Shell"'>echo "..."</button>
+            <button type="button" class="qchip" data-cmd="cat README.md | wc -l">cat | wc -l</button>
+          </div>
+        </article>
+
+        <!-- Right Column: Live C Execution Trace & Sandbox Files -->
+        <div class="inspector-column">
+
+          <!-- Live Syscall Trace Card -->
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                Live C Execution Trace
+              </h2>
+              <span class="trace-mode-badge trace-idle" id="traceModeBadge">Ready</span>
+            </div>
+            <div class="card-body" id="traceBody">
+              <p class="trace-intro-text">
+                Run any command on the left to inspect its real C99/POSIX execution path inside
+                <code>./minishell</code>.
+              </p>
+              <div class="trace-default-flow">
+                <div class="arch-step step-shell">
+                  <div class="step-title">
+                    <span>parse_pipeline()</span>
+                    <span class="step-tag tag-purple">C99</span>
+                  </div>
+                  <div class="step-sub">Tokenizes quotes, <code>|</code> pipes, and <code>&lt; &gt; &gt;&gt;</code>
+                    redirections.</div>
+                </div>
+                <div class="flow-connector">&darr; fork()</div>
+                <div class="branches-row">
+                  <div class="branch-box branch-child">
+                    <span class="branch-badge">Child (pid = 0)</span>
+                    <div class="branch-cmd">pipe/dup2 &rarr; execvp()</div>
+                    <div class="branch-desc">Built-ins stay in parent; external binaries run in child.</div>
+                  </div>
+                  <div class="branch-box branch-parent">
+                    <span class="branch-badge">Parent (pid &gt; 0)</span>
+                    <div class="branch-cmd">waitpid(pids[i], NULL, 0)</div>
+                    <div class="branch-desc">Waits foreground stages &amp; reaps background jobs.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Sandbox Files & Command Guide Card -->
+          <article class="card card-sandbox" aria-label="Sandbox Workspace and Command Guide">
+            <div class="card-header sb-card-header">
+              <div class="sb-header-tabs" role="tablist" aria-label="Inspector Tools">
+                <button type="button" class="sb-tab-btn active" id="sbTabFilesBtn" role="tab" aria-selected="true">
+                  Sandbox Files
+                </button>
+                <button type="button" class="sb-tab-btn" id="sbTabGuideBtn" role="tab" aria-selected="false">
+                  Command Guide
+                </button>
+              </div>
+              <button type="button" class="sb-refresh-btn" id="sbRefreshBtn" title="Refresh demo_sandbox/ file list">
+                &#8635; Refresh
+              </button>
+            </div>
+
+            <div class="card-body sb-card-body" id="sbFilesPane">
+              <div class="sb-path-row">
+                <code class="sb-cwd-badge" id="sbCwdLabel">demo_sandbox/</code>
+                <span class="sb-helper-hint">Click a file to inspect (<code>cat</code>) or folder to <code>cd</code></span>
+              </div>
+              <div class="sb-file-grid" id="sandboxFilesList">
+                <span class="sb-empty">Loading sandbox files...</span>
+              </div>
+              <div class="sb-preview-box" id="sbPreviewBox" hidden>
+                <div class="sb-preview-header">
+                  <span class="sb-preview-name" id="sbPreviewName">README.md</span>
+                  <span class="sb-preview-meta" id="sbPreviewMeta">10 lines</span>
+                </div>
+                <pre class="sb-preview-pre" id="sbPreviewContent"></pre>
+              </div>
+            </div>
+
+            <div class="card-body sb-card-body" id="sbGuidePane" hidden>
+              <div class="sb-guide-section">
+                <div class="sb-guide-title">1. Read &amp; Pipe (from demo_sandbox/README.md)</div>
+                <div class="sb-guide-chips">
+                  <button type="button" class="sb-guide-chip" data-insert="cat README.md"
+                    title="Read all 10 numbered lines of README.md">cat README.md</button>
+                  <button type="button" class="sb-guide-chip" data-insert="grep -i fork README.md"
+                    title="Search for the word 'fork' inside README.md">grep -i fork</button>
+                  <button type="button" class="sb-guide-chip" data-insert="grep -i Abida README.md"
+                    title="Search for Instructor Abida Sultana inside README.md">grep -i Abida</button>
+                  <button type="button" class="sb-guide-chip" data-insert="head -n5 README.md"
+                    title="Show lines 01 to 05 of README.md">head -n5</button>
+                  <button type="button" class="sb-guide-chip" data-insert="tail -n5 README.md"
+                    title="Show lines 06 to 10 of README.md">tail -n5</button>
+                  <button type="button" class="sb-guide-chip" data-insert="sort -r README.md"
+                    title="Sort README.md in reverse order (10 down to 01)">sort -r</button>
+                  <button type="button" class="sb-guide-chip" data-insert="cat README.md | grep fork | wc -l"
+                    title="3-stage POSIX pipe: read file → filter 'fork' → count lines">3-Stage Pipe (|)</button>
+                </div>
+              </div>
+
+              <div class="sb-guide-section">
+                <div class="sb-guide-title">2. File &amp; Redirection Flow (try step 1 &rarr; 5 in order)</div>
+                <div class="sb-guide-chips sb-flow-row">
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="touch note.txt"
+                    title="Step 1: Create an empty file note.txt inside demo_sandbox/">
+                    <span class="sb-step-num">1</span>touch note.txt
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert='echo "OS Lab Test" > note.txt'
+                    title="Step 2: Write text into note.txt using > redirection (open + dup2)">
+                    <span class="sb-step-num">2</span>&gt; write
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert='echo "Line 2" >> note.txt'
+                    title="Step 3: Append a second line into note.txt using >> redirection">
+                    <span class="sb-step-num">3</span>&gt;&gt; append
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="cat note.txt"
+                    title="Step 4: Read note.txt to see the redirected lines!">
+                    <span class="sb-step-num">4</span>cat note.txt
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="rm note.txt"
+                    title="Step 5: Delete note.txt cleanly">
+                    <span class="sb-step-num">5</span>rm note.txt
+                  </button>
+                </div>
+              </div>
+
+              <div class="sb-guide-section">
+                <div class="sb-guide-title">3. Folder Flow (try step 1 &rarr; 4 in order)</div>
+                <div class="sb-guide-chips sb-flow-row">
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="mkdir lab_dir"
+                    title="Step 1: Create a new folder lab_dir inside demo_sandbox/">
+                    <span class="sb-step-num">1</span>mkdir lab_dir
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="cd lab_dir"
+                    title="Step 2: Enter lab_dir using C built-in chdir() in parent process">
+                    <span class="sb-step-num">2</span>cd lab_dir
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="cd .."
+                    title="Step 3: Return back to demo_sandbox/ root">
+                    <span class="sb-step-num">3</span>cd ..
+                  </button>
+                  <span class="sb-step-arrow" aria-hidden="true">&rarr;</span>
+                  <button type="button" class="sb-guide-chip sb-step-chip" data-insert="rmdir lab_dir"
+                    title="Step 4: Remove the empty lab_dir folder">
+                    <span class="sb-step-num">4</span>rmdir lab_dir
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: 70 PRACTICAL LAB EXPERIMENTS STUDIO
+         ===================================================================== -->
+    <section class="view-section" id="viewStudio">
+
+      <!-- Module Filter, Search & Progress -->
+      <div class="lab-studio-header">
+
+        <!-- Module Filter Pills -->
+        <div class="filter-pills" role="tablist">
+          <button type="button" class="filter-btn active" data-module="all">
+            <span>All</span>
+            <span class="filter-count" id="countAll">70</span>
+          </button>
+          <button type="button" class="filter-btn" data-module="commands">
+            <span>Linux Commands</span>
+            <span class="filter-count" id="countCommands">11</span>
+          </button>
+          <button type="button" class="filter-btn" data-module="scripting">
+            <span>Shell Scripting</span>
+            <span class="filter-count" id="countScripting">32</span>
+          </button>
+          <button type="button" class="filter-btn" data-module="c_prog">
+            <span>Shell Algorithms</span>
+            <span class="filter-count" id="countCProg">27</span>
+          </button>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="expSearchInput" class="search-input" placeholder="Search ID, title, or manual..." />
+        </div>
+
+        <!-- Milestone Progress Tracker + Studio Utilities -->
+        <div class="studio-header-right">
+          <div class="progress-tracker" id="progressTracker">
+            <div class="progress-label-row">
+              <div class="progress-title-group">
+                <span class="progress-live-dot" id="progressDot"></span>
+                <span class="progress-title-text">Progress</span>
+              </div>
+              <span class="progress-stat-pill" id="progressText">0 / 70 (0%)</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-header-tool" id="exportReportBtn" title="Export Printable / PDF Lab Report">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Lab Report</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- 2-Column Lab Studio Workbench -->
+      <div class="lab-workbench">
+
+        <!-- Column 1: Experiment List -->
+        <aside class="catalogue-panel" aria-label="Experiment Catalogue">
+          <div class="catalogue-header">
+            <h2 class="card-heading" style="font-size: 18px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              Experiments
+            </h2>
+            <span class="catalogue-count-pill" id="catalogueCount">70</span>
+          </div>
+          <div class="catalogue-list" id="catalogueList">
+            <!-- Dynamically populated by app.js -->
+          </div>
+        </aside>
+
+        <!-- Column 2: Active Experiment Studio -->
+        <div class="studio-panel" role="region" aria-label="Experiment Studio">
+
+          <!-- Top Studio Header -->
+          <div class="studio-top-bar">
+            <div class="studio-title-row">
+              <h2 class="studio-title" id="studioExpTitle">Loading Experiment...</h2>
+              <span class="studio-ref-tag" id="studioRefTag">Manual Ref</span>
+            </div>
+            <div class="studio-objective" id="studioObjective">
+              Loading objective...
+            </div>
+          </div>
+
+          <!-- Code Toolbar -->
+          <div class="code-toolbar">
+            <div class="code-mode-toggle" aria-label="Code Version Toggle">
+              <button type="button" class="toggle-code-btn active" id="toggleRefBtn">
+                Reference Code
+              </button>
+              <button type="button" class="toggle-code-btn" id="toggleOrigBtn">
+                Original Manual
+              </button>
+            </div>
+
+            <div class="code-actions">
+              <button type="button" class="btn-action btn-action-primary" id="runExpBtn" title="Run in Ubuntu (Ctrl + Enter)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Run</span>
+                <span class="btn-shortcut-hint">Ctrl+Enter</span>
+              </button>
+              <button type="button" class="btn-action btn-action-secondary" id="resetExpBtn"
+                title="Reset workspace to clean reference code">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Reset</span>
+              </button>
+              <button type="button" class="btn-action btn-action-secondary" id="saveExpBtn" title="Save edits">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save</span>
+              </button>
+              <button type="button" class="btn-action btn-action-secondary" id="downloadExpBtn" title="Download source file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download</span>
+              </button>
+              <button type="button" class="btn-action btn-action-secondary" id="tryInLinuxBtn"
+                title="Copy this experiment into Linux Playground and run in a real PTY terminal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                <span>In Linux</span>
+              </button>
+              <button type="button" class="btn-action btn-action-complete" id="toggleCompBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                <span>Complete</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Studio Body (Editor + Stdin + Console) -->
+          <div class="studio-body">
+
+            <!-- Code Editor -->
+            <div class="code-editor-wrap">
+              <div class="editor-file-tab-bar">
+                <div class="editor-file-tab active">
+                  <span class="file-icon-badge badge-sh" id="editorFileBadge">SH</span>
+                  <span class="file-tab-name" id="editorFileName">script.sh</span>
+                </div>
+                <div class="editor-bar-right">
+                  <span class="code-status-pill code-status-verified" id="codeBadge">
+                    Verified Reference Code &mdash; Not Original Manual Code
+                  </span>
+                  <div class="editor-meta-info" id="editorMetaInfo">
+                    <span>UTF-8</span> &middot; <span>GNU Bash</span>
+                  </div>
+                  <div class="editor-font-controls" aria-label="Code font size">
+                    <button type="button" class="btn-font-step" id="fontDecBtn" title="Decrease code font size">A-</button>
+                    <button type="button" class="btn-font-step" id="fontIncBtn" title="Increase code font size">A+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="code-editor-body">
+                <div class="editor-gutter" id="editorGutter" aria-hidden="true">1</div>
+                <textarea id="codeEditor" class="code-textarea" spellcheck="false" autocomplete="off"
+                  placeholder="Code appears here..."></textarea>
+              </div>
+            </div>
+
+            <!-- Stdin Input Bar -->
+            <div class="stdin-bar">
+              <span class="stdin-label">stdin</span>
+              <input type="text" id="stdinInput" class="stdin-input" placeholder="Optional input (e.g. 3 24 3 3)..." />
+            </div>
+
+            <!-- Execution Console -->
+            <div class="studio-console" id="studioConsole">
+              <div class="console-tabs">
+                <div class="console-tab-group">
+                  <button type="button" class="c-tab-btn active" data-tab="stdout">Output</button>
+                  <button type="button" class="c-tab-btn" data-tab="visual">Visual</button>
+                  <button type="button" class="c-tab-btn" data-tab="expected">Expected</button>
+                  <button type="button" class="c-tab-btn" data-tab="compile">Compile Log</button>
+                  <button type="button" class="c-tab-btn" data-tab="viva">Viva Q&amp;A</button>
+                </div>
+                <div class="console-actions-right">
+                  <div class="console-meta-pill" id="consoleMeta">Ready</div>
+                  <button type="button" class="btn-console-copy" id="copyConsoleBtn" title="Copy output">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copyConsoleLabel">Copy</span>
+                  </button>
+                  <button type="button" class="btn-console-toggle" id="toggleConsoleHeightBtn" title="Toggle console size">
+                    <svg id="consoleToggleIcon" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <polyline points="9 21 3 21 3 15"></polyline>
+                      <line x1="21" y1="3" x2="14" y2="10"></line>
+                      <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    <span id="consoleToggleLabel">Expand</span>
+                  </button>
+                </div>
+              </div>
+              <div class="console-output-box" id="consoleOutput">
+                <div class="console-empty-minimal">
+                  <span class="empty-dot"></span>
+                  <div class="empty-minimal-title">Ready to run in Ubuntu</div>
+                  <div class="empty-minimal-sub">Press <strong>Run</strong> or <kbd class="kbd-pill">Ctrl+Enter</kbd>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: FULL LINUX PLAYGROUND (REAL PTY + XTERM.JS + SCRATCHPAD)
+         ===================================================================== -->
+    <section class="view-section" id="viewPlayground">
+
+      <div class="playground-workbench" id="pgWorkbench">
+
+        <!-- Left Column: Real Linux PTY Terminal (xterm.js) -->
+        <article class="pg-terminal-card" aria-label="Real Linux PTY Terminal">
+          <div class="pg-terminal-bar">
+            <div class="pg-bar-left">
+              <div class="window-controls">
+                <span class="win-btn win-close"></span>
+                <span class="win-btn win-min"></span>
+                <span class="win-btn win-max"></span>
+              </div>
+              <div class="pg-session-tabs" id="pgSessionTabs"></div>
+            </div>
+            <div class="pg-bar-right pg-term-controls">
+              <!-- Group 1: New Shell Capsule -->
+              <div class="pg-capsule pg-shell-capsule" role="group" aria-label="Launch Shell Session">
+                <button type="button" class="pg-cap-btn pg-cap-primary" id="pgNewBashBtn"
+                  title="Open a full GNU Bash PTY terminal">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Bash</span>
+                </button>
+                <button type="button" class="pg-cap-btn" id="pgNewMinishellBtn"
+                  title="Open your compiled C ./minishell in a real PTY">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Mini Shell</span>
+                </button>
+              </div>
+
+              <button type="button" class="pg-btn pg-btn-restart" id="pgRestartBtn" hidden
+                title="Restart this exited shell session">&#8635; Restart</button>
+
+              <span class="pg-bar-sep" aria-hidden="true"></span>
+
+              <!-- Group 2: POSIX Signals Capsule -->
+              <div class="pg-capsule pg-sig-capsule" role="group" aria-label="Terminal Signals">
+                <button type="button" class="pg-cap-btn pg-cap-sig pg-cap-sigint" id="pgInterruptBtn"
+                  title="Send SIGINT (Ctrl+C) — stop running process">^C</button>
+                <span class="pg-cap-divider" aria-hidden="true"></span>
+                <button type="button" class="pg-cap-btn pg-cap-sig" id="pgEofBtn"
+                  title="Send EOF (Ctrl+D) — finish stdin for cat / scanf / scripts">^D</button>
+              </div>
+
+              <span class="pg-bar-sep" aria-hidden="true"></span>
+
+              <!-- Group 3: Borderless Window Actions -->
+              <div class="pg-action-group" role="group" aria-label="Terminal Actions">
+                <button type="button" class="pg-ghost-btn pg-ghost-icon" id="pgClearTermBtn"
+                  title="Clear terminal scrollback" aria-label="Clear terminal">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
+                <button type="button" class="pg-ghost-btn pg-btn-zen" id="pgZenBtn" aria-pressed="false"
+                  title="Toggle Full-Width Terminal vs Split View">
+                  <svg class="pg-zen-expand-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <svg class="pg-zen-split-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <polyline points="4 14 10 14 10 20"></polyline>
+                    <polyline points="20 10 14 10 14 4"></polyline>
+                    <line x1="14" y1="10" x2="21" y2="3"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span id="pgZenLabel">Full View</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-xterm-wrap">
+            <div class="pg-xterm-mount" id="pgXtermMount"></div>
+            <div class="pg-empty-overlay" id="pgEmptyOverlay" hidden>
+              <div class="pg-empty-title">No Active Terminal Session</div>
+              <div class="pg-empty-sub">Launch a persistent GNU Bash shell or your compiled C Mini Shell.</div>
+              <div class="pg-empty-actions">
+                <button type="button" class="pg-btn pg-btn-primary" id="pgEmptyBashBtn">+ Open GNU Bash</button>
+                <button type="button" class="pg-btn" id="pgEmptyMiniBtn">+ Open Mini Shell (C)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-status-strip">
+            <span id="pgPtyStatus">Initializing Linux PTY...</span>
+            <span>Interactive TTY: <code>scanf</code>, <code>read</code>, <code>gcc</code>, <code>pipes</code>, <code>jobs</code>, <code>Tab</code>, <code>oslab</code></span>
+          </div>
+
+          <div class="pg-quick-bar" aria-label="Quick Linux Commands">
+            <span class="quick-bar-label">Try</span>
+            <button type="button" class="pg-chip" data-pg-cmd="ls -la">ls -la</button>
+            <button type="button" class="pg-chip" data-pg-cmd="pwd">pwd</button>
+            <button type="button" class="pg-chip" data-pg-cmd="uname -a">uname -a</button>
+            <button type="button" class="pg-chip" data-pg-cmd="ps -f">ps -f</button>
+            <button type="button" class="pg-chip" data-pg-cmd="sleep 30 &amp;">sleep 30 &amp;</button>
+            <button type="button" class="pg-chip" data-pg-cmd="jobs">jobs</button>
+            <button type="button" class="pg-chip pg-chip-bridge" data-pg-cmd="oslab open PROG-01"
+              title="Run oslab inside Linux terminal to control the Lab Studio GUI">oslab</button>
+          </div>
+        </article>
+
+        <!-- Right Column: linux_playground/ Files & Live OS Process Monitor -->
+        <aside class="pg-workspace-card" aria-label="Linux Playground Files and Process Monitor">
+          <div class="pg-ws-header">
+            <div class="pg-ws-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>linux_playground/</span>
+            </div>
+            <div class="pg-bar-right pg-term-controls" id="pgHeaderFileActions">
+              <div class="pg-capsule" role="group" aria-label="Create File or Folder">
+                <button type="button" class="pg-cap-btn pg-cap-primary" id="pgNewFileBtn"
+                  title="Create a new file in linux_playground/">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>File</span>
+                </button>
+                <button type="button" class="pg-cap-btn" id="pgNewFolderBtn"
+                  title="Create subfolder inside linux_playground/">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    <line x1="12" y1="11" x2="12" y2="17"></line>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                  </svg>
+                  <span>Folder</span>
+                </button>
+              </div>
+              <span class="pg-bar-sep" aria-hidden="true"></span>
+              <div class="pg-action-group" role="group" aria-label="Workspace Actions">
+                <button type="button" class="pg-ghost-btn pg-ghost-icon" id="pgRefreshFilesBtn"
+                  title="Refresh files created from terminal" aria-label="Refresh files">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                </button>
+                <button type="button" class="pg-ghost-btn pg-ghost-danger" id="pgResetBtn"
+                  title="Restore starter playground files">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pg-ws-subbar">
+            <div class="pg-ws-subtabs" role="tablist" aria-label="Playground Right Panel Mode">
+              <button type="button" class="pg-ws-subtab active" id="pgSubTabFilesBtn" role="tab" aria-selected="true">Files &amp; Editor</button>
+              <button type="button" class="pg-ws-subtab" id="pgSubTabProcBtn" role="tab" aria-selected="false">
+                Processes <span class="pg-proc-badge" id="pgProcCount">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-view A: Files & Editor -->
+          <div class="pg-subview" id="pgFilesView">
+            <div class="pg-folder-bar" id="pgFileBar" hidden>
+              <input type="text" id="pgFileInput" class="pg-path-input"
+                placeholder="New file name (e.g. demo.sh, test.c, notes.txt)" autocomplete="off" spellcheck="false" />
+              <button type="button" class="pg-btn pg-btn-primary pg-btn-sm" id="pgFileCreateBtn">Create</button>
+              <button type="button" class="pg-btn pg-btn-sm" id="pgFileCancelBtn">Cancel</button>
+            </div>
+
+            <div class="pg-folder-bar" id="pgFolderBar" hidden>
+              <input type="text" id="pgFolderInput" class="pg-path-input"
+                placeholder="New folder path (e.g. lab_tasks or os/week1)" autocomplete="off" spellcheck="false" />
+              <button type="button" class="pg-btn pg-btn-primary pg-btn-sm" id="pgFolderCreateBtn">Create</button>
+              <button type="button" class="pg-btn pg-btn-sm" id="pgFolderCancelBtn">Cancel</button>
+            </div>
+
+            <div class="pg-file-strip" id="pgFileList"></div>
+
+            <div class="pg-editor-toolbar">
+              <div class="pg-path-group">
+                <input type="text" id="pgEditorPath" class="pg-path-input" placeholder="filename (e.g. hello.c, script.sh)" />
+                <span class="pg-dirty-badge" id="pgDirtyBadge" hidden>● Unsaved</span>
+              </div>
+              <div class="pg-bar-right">
+                <button type="button" class="pg-btn pg-btn-sm" id="pgWrapToggleBtn" aria-pressed="false"
+                  title="Toggle line wrapping in editor">Wrap</button>
+                <button type="button" class="pg-btn pg-btn-sm pg-btn-dl" id="pgDownloadFileBtn"
+                  title="Download current file to your computer" aria-label="Download current file">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </button>
+                <button type="button" class="pg-btn" id="pgSaveFileBtn" title="Save file (Ctrl+S)">Save</button>
+                <button type="button" class="pg-btn pg-btn-primary" id="pgRunFileBtn"
+                  title="Save file and compile/run directly in the live Linux terminal (Ctrl+Enter)">Save &amp; Run</button>
+                <button type="button" class="pg-btn pg-btn-danger" id="pgDeleteFileBtn" title="Delete file">Delete</button>
+              </div>
+            </div>
+
+            <div class="pg-editor-body">
+              <div class="pg-editor-gutter" id="pgEditorGutter" aria-hidden="true">1</div>
+              <textarea id="pgFileEditor" class="pg-textarea" spellcheck="false" wrap="off"
+                placeholder="Write any C program (.c), Bash script (.sh), Python script (.py), or text file here and click Save &amp; Run..."></textarea>
+            </div>
+
+            <div class="pg-ws-hint">
+              <code>~ = web/linux_playground/</code> &middot; <code>Ctrl+S</code> Save &middot; <code>Ctrl+Enter</code> Save &amp; Run &middot; <code>rm</code>/<code>mv</code> safely guarded.
+            </div>
+          </div>
+
+          <!-- Sub-view B: Live OS Processes (/proc) -->
+          <div class="pg-subview pg-proc-view" id="pgProcessesView" hidden>
+            <div class="pg-proc-toolbar">
+              <span class="pg-proc-summary" id="pgProcSummary">Checking live processes...</span>
+              <div class="pg-bar-right">
+                <button type="button" class="pg-btn pg-btn-sm active" id="pgProcAutoBtn" aria-pressed="true"
+                  title="Auto-refresh /proc every 1.5s">Auto: ON</button>
+                <button type="button" class="pg-btn pg-btn-sm" id="pgProcRefreshBtn">Refresh</button>
+              </div>
+            </div>
+            <div class="pg-proc-table-wrap">
+              <table class="pg-proc-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>PPID</th>
+                    <th>ST</th>
+                    <th>Shell / Command</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pgProcBody">
+                  <tr><td colspan="5" class="pg-proc-empty">Open the Processes tab to inspect live Linux /proc entries.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pg-ws-hint">
+              Live kernel <code>/proc</code> snapshot of active PTY shells, <code>fork()</code> children, pipes, and background <code>&amp;</code> jobs.
+            </div>
+          </div>
+        </aside>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ── Clean Minimal Footer ─────────────────────────────────────────── -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-content">
+      <div class="footer-author">
+        Designed &amp; Developed by <span>Ohi</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Custom Dark Confirmation Modal Dialog ────────────────────────── -->
+  <div class="modal-backdrop" id="customModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <div class="modal-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div class="modal-text-group">
+          <h3 class="modal-title" id="modalTitle">Reset Workspace?</h3>
+          <p class="modal-desc" id="modalDesc">Revert back to the clean Verified Reference Code? Unsaved edits will be
+            discarded.</p>
+        </div>
+      </div>
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-cancel" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn-modal-confirm" id="modalConfirmBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Lab Report Student Details Modal ───────────────────────────── -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card report-modal-card">
+      <div class="modal-header-row">
+        <div class="modal-icon-wrap report-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <div class="modal-text-group">
+          <h3 class="modal-title">Export Lab Report (PDF / Print)</h3>
+          <p class="modal-desc">Enter your student details for the CSE 402 (Operating Systems Lab) university cover header.</p>
+        </div>
+      </div>
+
+      <div class="report-form-grid">
+        <label class="report-field">
+          <span class="report-label">Student Name</span>
+          <input type="text" id="repStudentName" class="report-input" placeholder="e.g. Md. Ekra Islam Ohi" />
+        </label>
+        <label class="report-field">
+          <span class="report-label">Student ID</span>
+          <input type="text" id="repStudentId" class="report-input" placeholder="e.g. 232002068" />
+        </label>
+        <label class="report-field">
+          <span class="report-label">Batch / Section</span>
+          <input type="text" id="repStudentBatch" class="report-input" placeholder="e.g. 232-D5" />
+        </label>
+        <label class="report-field">
+          <span class="report-label">Submitted To (Teacher)</span>
+          <input type="text" id="repTeacherName" class="report-input" placeholder="e.g. Abida Sultana" />
+        </label>
+        <label class="report-field">
+          <span class="report-label">Submission Date</span>
+          <input type="date" id="repDate" class="report-input" />
+        </label>
+        <label class="report-field">
+          <span class="report-label">Experiments Scope</span>
+          <select id="repScope" class="report-input">
+            <option value="completed">Completed Experiments</option>
+            <option value="active">Current Active Experiment</option>
+            <option value="commands">Linux Commands (11)</option>
+            <option value="scripting">Shell Scripting (32)</option>
+            <option value="c_prog">Shell Algorithms (27)</option>
+            <option value="all">All 70 Experiments</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-cancel" id="reportCancelBtn">Cancel</button>
+        <button type="button" class="btn-modal-primary" id="reportGenerateBtn">Generate &amp; Print Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Global Factory Reset Modal ───────────────────────────────────── -->
+  <div class="modal-backdrop" id="factoryResetModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card factory-reset-card">
+      <div class="modal-header-row">
+        <div class="modal-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </div>
+        <div class="modal-text-group">
+          <h3 class="modal-title">Reset Lab Environment</h3>
+          <p class="modal-desc">Choose whether to clear only completion checkmarks or factory-reset everything across
+            the dashboard.</p>
+        </div>
+      </div>
+
+      <div class="reset-options-stack">
+        <button type="button" class="reset-option-btn" id="resetProgressOnlyBtn">
+          <span class="reset-option-title">Reset Progress Only (0 / 70)</span>
+          <span class="reset-option-sub">Clears completion badges; keeps your edited code, sandbox files, and saved
+            report profile.</span>
+        </button>
+
+        <button type="button" class="reset-option-btn reset-option-danger" id="resetEverythingBtn">
+          <span class="reset-option-title">Full Reset Everything</span>
+          <span class="reset-option-sub">Clears progress, all 70 edited workspaces, demo_sandbox files, terminal
+            output/trace, and saved report profile.</span>
+        </button>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-modal-cancel" id="factoryResetCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Global App Command Bar (Collapsible CLI <-> GUI Control) ───── -->
+  <div class="global-cmd-help" id="globalCmdHelp" role="region" aria-label="OS CLI Command Reference">
+    <div class="cmd-help-header">
+      <span>App Control CLI — Everything in GUI works via Commands (click any example to run)</span>
+      <button type="button" class="pg-btn" id="cmdHelpCloseBtn">Close</button>
+    </div>
+    <div class="cmd-help-grid">
+      <div class="cmd-help-item" data-sample="goto terminal"><code>goto terminal</code><span>Tab 1: C Mini Shell</span></div>
+      <div class="cmd-help-item" data-sample="goto studio"><code>goto studio</code><span>Tab 2: 70 Lab Studio</span></div>
+      <div class="cmd-help-item" data-sample="goto linux"><code>goto linux</code><span>Tab 3: Linux Playground</span></div>
+      <div class="cmd-help-item" data-sample="lab open PROG-01"><code>lab open PROG-01</code><span>Open any experiment</span></div>
+      <div class="cmd-help-item" data-sample="lab run"><code>lab run [ID]</code><span>Compile &amp; run experiment</span></div>
+      <div class="cmd-help-item" data-sample="lab linux PROG-01"><code>lab linux [ID]</code><span>Run experiment in Playground</span></div>
+      <div class="cmd-help-item" data-sample="lab done"><code>lab done [ID]</code><span>Toggle completed badge</span></div>
+      <div class="cmd-help-item" data-sample="lab list c"><code>lab list [all|cmd|sh|c]</code><span>Filter module</span></div>
+      <div class="cmd-help-item" data-sample="viva PROG-01"><code>viva [ID]</code><span>Open Viva Q&amp;A tab</span></div>
+      <div class="cmd-help-item" data-sample="report"><code>report</code><span>Export PDF Lab Report</span></div>
+      <div class="cmd-help-item" data-sample="theme"><code>theme [dark|light]</code><span>Switch UI theme</span></div>
+      <div class="cmd-help-item" data-sample="zen"><code>zen / split</code><span>Toggle full terminal</span></div>
+      <div class="cmd-help-item" data-sample="ps"><code>ps</code><span>Inspect live /proc tree</span></div>
+      <div class="cmd-help-item" data-sample="sh uname -a"><code>sh &lt;linux-cmd&gt;</code><span>Run in Linux Playground</span></div>
+    </div>
+  </div>
+
+  <aside class="global-cmd-dock" id="globalCmdBar" aria-label="Global App Command Bar" aria-hidden="true">
+    <div class="global-cmd-inner">
+      <span class="global-cmd-prompt" title="Controls the Dashboard UI (use Linux Playground above for raw Linux bash)">app-ctl&gt;</span>
+      <form class="global-cmd-form" id="globalCmdForm" autocomplete="off">
+        <input type="text" id="globalCmdInput" class="global-cmd-input"
+          placeholder="App CLI: goto linux | PROG-01 | lab run | viva | report | theme dark | sh uname -a | help"
+          autocomplete="off" spellcheck="false" />
+        <button type="submit" class="pg-btn pg-btn-primary">Execute</button>
+        <button type="button" class="pg-btn" id="globalCmdHelpBtn" title="Show all App CLI commands">? Commands</button>
+      </form>
+      <div class="cli-mirror-pill" id="cliMirrorBadge" title="GUI <-> CLI Live Command Mirror">
+        <span>GUI&rarr;CLI:</span>
+        <strong id="cliMirrorText">ready</strong>
+      </div>
+      <button type="button" class="pg-btn pg-btn-icon" id="globalCmdCloseBtn" title="Hide Command Bar (Esc)">&times;</button>
+    </div>
+  </aside>
+
+  <!-- ── Global Toast Notifications Container ─────────────────────────── -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/vendor/xterm/xterm.js"></script>
+  <script src="/static/vendor/xterm/addon-fit.js"></script>
+  <script src="/static/vendor/xterm/addon-web-links.js"></script>
+  <script src="/static/js/app.js?v=7.9"></script>
+  <script src="/static/js/playground.js?v=4.0"></script>
+</body>
+
+</html>

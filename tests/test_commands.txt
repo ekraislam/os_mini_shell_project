@@ -1,0 +1,35 @@
+# Test Commands for Mini Shell (Phases 1–3)
+# Run manually after building the shell with: make && ./minishell
+
+# --- Phase 1: Built-in commands ---
+help                  # Print command reference including Phase 3 operators
+pwd                   # Print current working directory
+cd /tmp               # Change directory to /tmp inside parent process
+pwd                   # Print /tmp
+cd                    # Change to $HOME
+cd /nonexistent       # Print error cleanly; shell continues
+exit                  # Terminate the shell cleanly
+
+# --- Phase 2: External commands ---
+ls                    # List files in current directory
+ls -l                 # Long listing format
+mkdir test_dir        # Create a directory named test_dir
+date                  # Print current date and time
+whoami                # Print current username
+
+# --- Phase 3: Quotes, Pipelines, Redirection, Background Jobs ---
+echo "hello   quoted   world"   # Preserve internal whitespace inside quotes
+echo 'a | b > c'                  # Quoted metacharacters treated literally
+echo "Phase 3 output" > out.txt   # Redirect stdout (truncate/create)
+echo "Second line" >> out.txt     # Redirect stdout (append)
+cat < out.txt                     # Redirect stdin from file
+cat out.txt | wc -l               # POSIX pipe between child processes
+sleep 0.2 &                       # Background execution with automatic WNOHANG reaping
+rm out.txt
+rmdir test_dir
+
+# --- Error handling & edge cases ---
+invalidcommand        # Command not found error; shell stays alive
+echo "unclosed        # Syntax error printed to stderr cleanly
+ls |                  # Missing pipeline stage caught cleanly
+   ls                 # Leading/trailing whitespace trimmed properly

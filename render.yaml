@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mini-shell-os-lab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/status
+    envVars:
+      - key: PUBLIC_DEMO
+        value: "1"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"

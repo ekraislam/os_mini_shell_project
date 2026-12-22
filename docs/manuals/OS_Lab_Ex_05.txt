@@ -1,0 +1,416 @@
+Department of
+Computer Science and Engineering
+
+Title: CPU Scheduling Algorithms to find
+Turnaround Time and Waiting Time.
+
+Operating System Lab
+
+CSE 310
+
+Green University of Bangladesh
+
+1 Objective(s)
+
+• To gather knowledge of different non-preemptive CPU scheduling algorithms.
+
+• To implement First Come First Served (FCFS) and Shortest Job First (SJF) CPU scheduling algorithms.
+
+• To implement Round Robin (RR) and Priority Scheduling algorithms.
+
+2 Problem analysis
+
+Assume that all the processes arrive at the same time.
+
+2.1 FCFS CPU Scheduling Algorithm
+
+For FCFS scheduling algorithm, read the number of processes/jobs in the system, their CPU burst times. The
+scheduling is performed on the basis of arrival time of the processes irrespective of their other parameters. Each
+process will be executed according to its arrival time. Calculate the waiting time and turnaround time of each
+of the processes accordingly.
+
+Consider the following set of processes that arrive at time 0, with the length of the CPU burst given in
+
+milliseconds:
+
+If the processes arrive in the order P1, P2, P3, and are served in FCFS order, we get the result shown in the
+following Gantt chart, which is a bar chart that illustrates a particular schedule, including the start and finish
+times of each of the participating processes:
+
+The waiting time is 0 milliseconds for process P1, 24 milliseconds for process P2, and 27 milliseconds for
+process P3. Thus, the average waiting time is (0 + 24 + 27)/3 = 17 milliseconds. If the processes arrive in the
+order P2, P3, P1, however, the results will be as shown in the following Gantt chart:
+
+The average waiting time is now (6 + 0 + 3)/3 = 3 milliseconds. This reduction is substantial. Thus, the
+average waiting time under an FCFS policy is generally not minimal and may vary substantially if the processes’
+CPU burst times vary greatly.
+
+2.2 SJF CPU Scheduling Algorithm
+
+For SJF scheduling algorithm, read the number of processes/jobs in the system, their CPU burst times. Arrange
+all the jobs in order with respect to their burst times. There may be two jobs in queue with the same execution
+time, and then FCFS approach is to be performed. Each process will be executed according to the length of its
+burst time. Then calculate the waiting time and turnaround time of each of the processes accordingly.
+
+As an example of SJF scheduling, consider the following set of processes, with the length of the CPU burst
+
+given in milliseconds:
+
+© Dept. of Computer Science and Engineering, GUB
+
+Using SJF scheduling, we would schedule these processes according to the following Gantt chart:
+
+The waiting time is 3 milliseconds for process P1, 16 milliseconds for process P2, 9 milliseconds for process
+P3, and 0 milliseconds for process P4. Thus, the average waiting time is (3 + 16 + 9 + 0)/4 = 7 milliseconds. By
+comparison, if we were using the FCFS scheduling scheme, the average waiting time would be 10.25 milliseconds.
+
+3
+
+Implementation in C
+
+printf("Enter the number of processes: ");
+scanf("%d",&n);
+printf("\n");
+
+printf("Enter the Burst Time: ",i);
+scanf("%d",&bt[i]);
+
+}
+
+for(i=0; i<n; i++)
+{
+
+wt[0] = wtavg = 0;
+tat[0] = tatavg = bt[0];
+
+int p[20],bt[20],wt[20],tat[20],i,n;
+float wtavg, tatavg;
+
+1 /* FCFS CPU Scheduling Algorithm code */
+2 #include<stdio.h>
+3 int main()
+4 {
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+
+wt[i] = tat[i−1];
+tat[i] = bt[i] + wt[i];
+wtavg = wtavg + wt[i];
+tatavg = tatavg + tat[i];
+
+for(i=1; i<n; i++)
+{
+
+for(i=0; i<n; i++)
+{
+
+}
+
+}
+
+printf("\nPROCESS\t\tBURST TIME\tWAITING TIME\tTURNAROUND TIME");
+
+printf("\nP%d \t\t %d \t\t %d \t\t %d ",i,bt[i],wt[i],tat[i]);
+
+printf("\n\n");
+printf("Average Waiting Time −−> %f \n", wtavg/n);
+
+© Dept. of Computer Science and Engineering, GUB
+
+39
+40
+41
+42
+43
+44 }
+
+printf("\n");
+printf("Average Turnaround Time −−> %f \n", tatavg/n);
+printf("\n");
+
+return 0;
+
+int p[20], bt[20], wt[20], tat[20], i, k, n, temp;
+float wtavg, tatavg;
+
+printf("\n Enter the number of processes: ");
+scanf("%d", &n);
+printf("\n");
+
+p[i]=i;
+printf(" Enter Burst Time for Process P%d: ", i);
+scanf("%d", &bt[i]);
+
+{
+
+}
+
+for(k=i+1; k<n; k++)
+
+for(i=0; i<n; i++)
+{
+
+for(i=0; i<n; i++)
+{
+
+1 /* SJF CPU Scheduling Algorithm code */
+2 #include<stdio.h>
+3 #include<conio.h>
+4 main()
+5 {
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+
+wt[i] = tat[i−1];
+tat[i] = wt[i] +bt[i];
+wtavg = wtavg + wt[i];
+tatavg = tatavg + tat[i];
+
+wt[0] = wtavg = 0;
+tat[0] = tatavg = bt[0];
+
+temp=bt[i];
+bt[i]=bt[k];
+bt[k]=temp;
+
+for(i=1; i<n; i++)
+{
+
+temp=p[i];
+p[i]=p[k];
+p[k]=temp;
+
+if(bt[i]>bt[k])
+
+{
+
+}
+
+}
+
+}
+
+}
+
+printf("\n\t PROCESS \tBURST TIME \t WAITING TIME\t TURNAROUND TIME\n");
+
+© Dept. of Computer Science and Engineering, GUB
+
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64 }
+
+for(i=0; i<n; i++)
+{
+
+printf("\n\t P%d \t\t %d \t\t %d \t\t %d", p[i], bt[i], wt[i], tat[i]);
+
+}
+
+printf("\n\n");
+printf("Average Waiting Time −−> %f \n", wtavg/n);
+
+printf("\n");
+printf("Average Turnaround Time −−> %f \n", tatavg/n);
+printf("\n");
+
+getch();
+
+4
+
+Input/Output
+
+Output of the FCFS CPU Scheduling Algorithm program is given below.
+
+Output of the SJF CPU Scheduling Algorithm program is given below.
+
+© Dept. of Computer Science and Engineering, GUB
+
+5 Discussion & Conclusion
+
+Based on the focused objective(s) to understand about FCFS and SJF CPU scheduling algorithms, the additional
+lab exercises made me more confident towards the fulfilment of the objectives(s).
+
+6 Lab Task (Please implement yourself and show the output to the
+
+instructor)
+
+1. Implement Priority CPU Scheduling Algorithm.
+
+2. Implement Round Robin CPU Scheduling Algorithm.
+
+6.1 Problem analysis
+
+For round robin scheduling algorithm, read the number of processes/jobs in the system, their CPU burst times,
+and the size of the time slice. Time slices are assigned to each process in equal portions and in circular order,
+handling all processes execution. This allows every process to get an equal chance. Calculate the waiting time
+and turnaround time of each of the processes accordingly.
+
+7 Lab Exercise (Submit as a report)
+
+• Implement the following problem using Scheduling Algorithms (Priority > SJF > FCFS).
+
+Table 1: Sample Input
+
+Process
+P1
+P2
+P3
+P4
+P5
+P6
+
+Burst Time Priority
+10
+13
+7
+15
+6
+10
+
+4
+1
+3
+2
+3
+4
+
+Table 2: Sample Output
+
+Process
+
+Burst Time Priority
+
+P2
+P4
+P5
+P3
+P1
+P6
+
+13
+15
+6
+7
+10
+10
+
+1
+2
+3
+3
+4
+4
+
+Waiting
+Time
+0
+13
+28
+34
+41
+51
+
+Turnaround
+Time
+13
+28
+34
+41
+51
+61
+
+8 Policy
+
+Copying from the Internet, classmate, seniors, or from any other source is strongly prohibited. 100% marks will
+be deducted if any such copying is detected.
+
+© Dept. of Computer Science and Engineering, GUB
+
+

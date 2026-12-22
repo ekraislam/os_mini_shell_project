@@ -1,0 +1,594 @@
+Department of
+Computer Science and Engineering
+
+Title: Shell Scripting- II
+
+Operating System Lab
+
+CSE 310
+
+Green University of Bangladesh
+
+1 Objective(s)
+
+• To gather knowledge of shell program.
+
+2 Shell Scripting
+
+A shell script is a computer program designed to be run by the Unix shell, a command-line interpreter. The
+various dialects of shell scripts are considered to be scripting languages. Typical operations performed by shell
+scripts include file manipulation, program execution, and printing text. A script which sets up the environment,
+runs the program, and does any necessary cleanup, logging, etc. is called a wrapper.
+
+2.1 Loop
+
+Most languages have the concept of loops: If we want to repeat a task twenty times, we don’t want to have
+to type in the code twenty times, with maybe a slight change each time. As a result, we have for, until and
+while loops in the Bourne shell. This is somewhat fewer features than other languages, but nobody claimed
+that shell programming has the power of C.
+
+2.1.1 For Loop Implementation in shell
+
+echo "Welcome $i times"
+
+echo "Welcome $i times"
+
+1
+2
+3 #!/bin/bash
+4 for i in 1 2 3 4 5
+5 do
+6
+7 done
+8
+9 −−−−−−−−−−−−−−−−−−−−−−−−−−
+10
+11 #!/bin/bash
+12 for i in {1..5}
+13 do
+14
+15 done
+16
+17 −−−−−−−−−−−−−−−−−−−−−−−−−−
+18
+19
+20 for i in {0..10..2}
+21
+22
+23
+24
+25 −−−−−−−−−−−−−−−−−−−−−−−−−−
+26
+27
+28 for i in $(seq 1 2 20)
+29 do
+30
+31 done
+32
+33 −−−−−−−−−−−−−−−−−−−−−−−−−−
+34
+35 #!/bin/bash
+36 for (( c=1; c<=5; c++ ))
+37 do
+
+echo "Welcome $i times"
+
+#!/bin/bash
+
+#!/bin/bash
+
+done
+
+do
+
+echo "Welcome $i times"
+
+© Dept. of Computer Science and Engineering, GUB
+
+echo "Welcome $c times"
+
+38
+39 done
+
+2.1.2 Lab Task (Please implement yourself and show the output to the instructor)
+
+1. Write a Shell program to find the sum of odd and even numbers from a set of numbers.
+
+2. Write a Shell program to find the smallest number from a set of numbers.
+
+3. Write a Shell program to find the sum of all numbers between 50 and 100, which are divisible by 3 and
+
+not divisible by 5.
+
+4. Write a Shell program to find the second highest number from a set of numbers.
+
+5. Write a Shell program to find the factorial of a number using for loop.
+
+6. Write a Shell program to generate Fibonacci series.
+
+2.1.3 While Loop Implementation in shell
+
+# increments $n
+
+echo "Welcome $n times."
+n=$(( n+1 ))
+
+1
+2
+3 #!/bin/bash
+4 # set n to 1
+5 n=1
+6
+7 # continue until $n equals 5
+8 while [ $n −le 5 ]
+9 do
+10
+11
+12 done
+13 −−−−−−−−−−−−−−−−−−−−−−−−−−
+14
+15 #!/bin/bash
+16 n=1
+17 while (( $n <= 5 ))
+18 do
+19
+20
+21 done
+22 −−−−−−−−−−−−−−−−−−−−−−−−−−
+23
+24 #!/bin/sh
+25 INPUT_STRING=hello
+26 while [ "$INPUT_STRING" != "bye" ]
+27 do
+28
+29
+30
+31 done
+
+echo "Welcome $n times."
+n=$(( n+1 ))
+
+echo "Please type something in (bye to quit)"
+read INPUT_STRING
+echo "You typed: $INPUT_STRING"
+
+© Dept. of Computer Science and Engineering, GUB
+
+2.1.4 Lab Task (Please implement yourself and show the output to the instructor)
+
+1. Write a Shell program to find the smallest digit from a number.
+
+2. Write a Shell program to find the second largest digit from a number.
+
+3. Write a Shell program to find the sum of digits of a number.
+
+4. Write a Shell program to check the given integer is Armstrong number or not.
+
+2.1.5 Until Loop
+
+The until loop is used to execute a given set of commands as long as the given condition evaluates to false.
+
+2.1.6
+
+Implementation in shell
+
+1
+2
+3 #!/bin/bash
+4
+5 counter=0
+6
+7 until [ $counter −gt 5 ]
+8 do
+9
+10
+11 done
+
+echo Counter: $counter
+((counter++))
+
+2.1.7 Lab Task (Please implement yourself and show the output to the instructor)
+
+1. Write a Shell program to find the sum of odd digits and even digits from a number.
+
+2. Write a Shell program to find the largest digit of a number.
+
+2.2 Functions
+
+Functions enable you to break down the overall functionality of a script into smaller, logical subsections, which
+can then be called upon to perform their individual tasks when needed.
+Using functions to perform repetitive tasks is an excellent way to create code reuse. This is an important part
+of modern object-oriented programming principles.
+
+2.2.1
+
+Implementation in shell
+
+1
+2 #!/bin/sh
+3
+4 # Define your function here
+5 Hello () {
+6
+7 }
+8
+9 # Invoke your function
+10 Hello
+
+echo "Hello World"
+
+© Dept. of Computer Science and Engineering, GUB
+
+echo "This is the first function speaking..."
+number_two
+
+echo "This is now the second function speaking..."
+
+echo "Hello World $1 $2"
+
+11
+12 −−−−−−−−−−−−−−−−−−−−−−−−−−−−−−
+13 #!/bin/sh
+14 #Pass Parameters to a Function
+15 # Define your function here
+16 Hello () {
+17
+18 }
+19
+20 # Invoke your function
+21 Hello Zara Ali
+22
+23 −−−−−−−−−−−−−−−−−−−−−−−−−−−−−−
+24
+25 #!/bin/sh
+26 #Nested Functions (Recursive function)
+27 # Calling one function from another
+28 number_one () {
+29
+30
+31 }
+32
+33 number_two () {
+34
+35 }
+36
+37 # Calling function one.
+38 number_one
+39
+40 −−−−−−−−−−−−−−−−−−−−−−−−−−−−−−
+41 # A simple example of a factorial function
+42 #!/bin/sh
+43
+44 factorial()
+45 {
+46
+47
+48
+49
+50
+51
+52
+53
+54 }
+55
+56
+57 while :
+58 do
+59
+60
+61
+62 done
+
+i=‘expr $1 − 1‘
+j=‘factorial $i‘
+k=‘expr $1 \* $j‘
+echo $k
+
+echo "Enter a number:"
+read x
+factorial $x
+
+if [ "$1" −gt "1" ]; then
+
+echo 1
+
+else
+
+fi
+
+2.2.2 Lab Task (Please implement yourself and show the output to the instructor)
+
+1. Write a Shell program to find the largest number between two numbers using function.
+
+2. Write a Shell program to find the sum of the numbers passed as parameters.
+
+© Dept. of Computer Science and Engineering, GUB
+
+2.3 Arrays
+
+An array is a systematic arrangement of the same type of data. But in Shell script Array is a variable which
+contains multiple values may be of same type or different type since by default in shell script everything is
+treated as a string. An array is zero-based ie indexing start with 0.
+
+2.3.1
+
+Implementation in shell
+
+# prakhar ankit 1 rishabh manish abhinav
+# prakhar ankit 1 rishabh manish abhinav
+
+# prakhar ankit 1 rishabh manish abhinav
+# prakhar ankit 1 rishabh manish abhinav
+
+# prakhar ankit 1 rishabh manish abhinav
+# ankit 1 rishabh manish abhinav
+# 1 rishabh manish abhinav
+# rakhar
+
+# prakhar
+
+# prakhar
+
+# rishabh
+# ankit
+
+1 #! /bin/bash
+2 # To declare static Array
+3 arr=(prakhar ankit 1 rishabh manish abhinav)
+4
+5 # To print all elements of array
+6 echo ${arr[@]}
+7 echo ${arr[*]}
+8 echo ${arr[@]:0}
+9 echo ${arr[*]:0}
+10
+11 # To print first element
+12 echo ${arr[0]}
+13 echo ${arr}
+14
+15 # To print particular element
+16 echo ${arr[3]}
+17 echo ${arr[1]}
+18
+19 # To print elements from a particular index
+20 echo ${arr[@]:0}
+21 echo ${arr[@]:1}
+22 echo ${arr[@]:2}
+23 echo ${arr[0]:1}
+24
+25 # To print elements in range
+26 echo ${arr[@]:1:4}
+27 echo ${arr[@]:2:3}
+28 echo ${arr[0]:1:3}
+29
+30 # Length of Particular element
+31 echo ${#arr[0]}
+32 echo ${#arr}
+33
+34 # Size of an Array
+35 echo ${#arr[@]}
+36 echo ${#arr[*]}
+37
+38 # Search in Array
+39 echo ${arr[@]/*[aA]*/}
+40
+41 # Replacing Substring Temporary
+42 echo ${arr[@]//a/A}
+43 echo ${arr[@]}
+44 echo ${arr[0]//r/R}
+
+# pRakhaR
+
+# 6
+# 6
+
+# 7
+
+# 1
+
+# 7
+
+# ankit 1 rishabh manish
+# 1 rishabh manish
+# rak
+
+# prAkhAr Ankit 1 rishAbh mAnish AbhinAv
+
+# prakhar ankit 1 rishabh manish abhinav
+
+2.3.2
+
+Input/Output
+
+Output of the program is given below.
+
+© Dept. of Computer Science and Engineering, GUB
+
+prakhar ankit 1 rishabh manish abhinav
+prakhar ankit 1 rishabh manish abhinav
+prakhar ankit 1 rishabh manish abhinav
+prakhar ankit 1 rishabh manish abhinav
+prakhar
+prakhar
+rishabh
+ankit
+prakhar ankit 1 rishabh manish abhinav
+ankit 1 rishabh manish abhinav
+1 rishabh manish abhinav
+rakhar
+ankit 1 rishabh manish
+1 rishabh manish
+rak
+7
+7
+6
+6
+1
+prAkhAr Ankit 1 rishAbh mAnish AbhinAv
+prakhar ankit 1 rishabh manish abhinav
+pRakhaR
+
+2.3.3
+
+Implementation in shell
+
+1
+2 # !/bin/bash
+3 #By Using while−loop
+4 # To declare static Array
+5 arr=(1 12 31 4 5)
+6 i=0
+7
+8 # Loop upto size of array
+9 # starting from index, i=0
+10 while [ $i −lt ${#arr[@]} ]
+11 do
+12
+13
+14
+15
+16
+17
+18 done
+
+# To print index, ith
+# element
+echo ${arr[$i]}
+
+# Increment the i = i + 1
+i=‘expr $i + 1‘
+
+2.3.4
+
+Input/Output
+
+Output of the program is given below.
+
+1
+12
+31
+4
+5
+
+© Dept. of Computer Science and Engineering, GUB
+
+2.3.5
+
+Implementation in shell
+
+1
+2 # !/bin/bash
+3 #By Using for−loop
+4 # To declare static Array
+5 arr=(1 2 3 4 5)
+6
+7 # loops iterate through a
+8 # set of values until the
+9 # list (arr) is exhausted
+10 for i in "${arr[@]}"
+11 do
+12
+13
+14
+15 done
+
+# access each element
+# as $i
+echo $i
+
+2.3.6
+
+Input/Output
+
+Output of the program is given below.
+
+1
+2
+3
+4
+5
+
+2.3.7 Lab Task (Please implement yourself and show the output to the instructor)
+
+1. Write a Shell program to find the sum of odd and even numbers.
+
+2. Write a Shell program to find the average of n numbers.
+
+3. Write a Shell Program to find the largest element of an array.
+
+4. Write a Shell Program to find the smallest element of an array.
+
+3 Discussion & Conclusion
+
+Based on the focused objective(s) to understand about the shell program, the additional lab exercise made me
+more confident towards the fulfilment of the objectives(s).
+
+4 Lab Exercise (Submit as a report)
+
+• Write a shell program to display odd position numbers (using For loop).
+
+Sample Input:
+Enter 7-digit number: 5867458
+
+Output:
+5
+6
+4
+8
+
+© Dept. of Computer Science and Engineering, GUB
+
+• Write a Shell program using while loop:
+
+Sample Input:
+Enter the number: 148541547854
+
+Output:
+1 = 2 times
+4 = 4 times
+8 = 2 times
+5 = 3 times
+7 = 1 times
+
+• Write a Shell program to find the 2nd highest and 3rd highest numbers from a set of numbers and sum of
+
+them using array.
+
+Sample Input:
+Enter the number of elements: 5
+Enter the number: 10
+Enter the number: 21
+Enter the number: 30
+Enter the number: 17
+Enter the number: 5
+
+Output:
+The sum of first and last element is: (21+17) = 38
+
+• Write a Shell program to find the factorial of two different numbers and sum of the numbers using function.
+
+Sample Input:
+Factorial of 5 is 120
+Factorial of 6 is 720
+
+Output:
+120 + 720 = 840
+
+• Write a Shell program to find total number of alphabets, digits or special characters in a string.
+
+Sample Input:
+Today is 12 November.
+
+Output:
+Alphabets = 15
+Digits = 2
+Special characters = 4
+
+5 Policy
+
+Copying from internet, classmate, seniors, or from any other source is strongly prohibited. 100% marks will be
+deducted if any such copying is detected.
+
+© Dept. of Computer Science and Engineering, GUB
+
+

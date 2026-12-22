@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# mv wrapper for the Linux Playground (see _guard.sh)
+. "$(dirname "$(readlink -f "$0")")/_guard.sh"
+pg_guard_paths mv "$@" || exit 1
+pg_exec_real mv "$@"

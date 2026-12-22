@@ -1,0 +1,230 @@
+Department of
+Computer Science and Engineering
+
+Title: Simulating the MFT and MVT Memory
+Management Techniques.
+
+Operating System Lab
+
+CSE 310
+
+Green University of Bangladesh
+
+1 Objective(s)
+
+• To gather knowledge of different memory management techniques.
+
+• To implement Multiprogramming with a Fixed number of Tasks (MFT) and Multiprogramming with a
+
+Variable number of Tasks (MVT).
+
+2 Problem analysis
+
+In this section, Multiprogramming with a Fixed number of Tasks (MFT) memory management technique is
+discussed.
+
+2.1 MFT Memory Management Technique
+
+MFT (Multiprogramming with a Fixed number of Tasks) is one of the old memory management techniques in
+which the memory is partitioned into fixed-size partitions and each job is assigned to a partition. The memory
+assigned to a partition does not change.
+
+3
+
+Implementation in C
+
+printf(" Enter the total memory available (in Bytes) −− ");
+scanf("%d",&ms);
+
+printf(" Enter the block size (in Bytes) −− ");
+scanf("%d", &bs);
+
+int
+int i,p=0;
+
+ms, bs, nob, ef,n, mp[10],tif=0;
+
+1 /* MFT Memory Management Technique code */
+2 #include<stdio.h>
+3 #include<conio.h>
+4
+5 main()
+6 {
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+
+for(i=0; i<n; i++)
+{
+
+nob=ms/bs;
+ef=ms − nob*bs;
+
+}
+
+printf("\n Enter the number of processes −− ");
+scanf("%d",&n);
+printf("\n");
+
+printf(" Enter memory required for process %d (in Bytes) −− ",i+1);
+scanf("%d",&mp[i]);
+
+printf("\n No. of Blocks available in memory −− %d",nob);
+printf("\n\n PROCESS\tMEMORY REQUIRED\t ALLOCATED\tINTERNAL FRAGMENTATION")
+
+;
+
+31
+32
+33
+34
+35
+36
+
+for(i=0; i<n && p<nob; i++)
+{
+
+printf("\n %d\t\t%d",i+1,mp[i]);
+
+if(mp[i] > bs)
+
+© Dept. of Computer Science and Engineering, GUB
+
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+
+48
+49
+50
+51
+52
+53 }
+
+printf("\t\t NO\t\t−−−");
+
+printf("\t\t YES\t\t%d",bs−mp[i]);
+tif = tif + bs−mp[i];
+p++;
+
+else
+{
+
+}
+
+}
+
+if(i<n)
+
+printf("\n\n Memory is Full, Remaining Processes cannot be accomodated"
+
+);
+
+printf("\n\n Total Internal Fragmentation is %d",tif);
+printf("\n Total External Fragmentation is %d",ef);
+
+getch();
+
+4
+
+Input/Output
+
+Output of the MFT Memory Management Technique program is given below.
+
+5 Discussion & Conclusion
+
+Based on the focused objective(s) to understand about MFT Memory Management Technique, the additional
+lab exercises made me more confident towards the fulfilment of the objectives(s).
+
+© Dept. of Computer Science and Engineering, GUB
+
+6 Lab Task (Please implement yourself and show the output to the
+
+instructor)
+
+1. Implement MVT Memory Management Technique.
+
+6.1 Problem analysis
+
+MVT (Multiprogramming with a Variable number of Tasks) is the memory management technique in which
+each job gets just the amount of memory it needs. That is, the partitioning of memory is dynamic and changes
+as jobs enter and leave the system. MVT is a more “efficient” user of resources. MFT suffers from the problem
+of internal fragmentation and MVT suffers from external fragmentation.
+
+6.2 Sample Input/Output
+
+INPUT:
+Enter the total memory available (in Bytes) – 1000
+Enter memory required for process 1 (in Bytes) – 400
+Memory is allocated for Process 1
+Do you want to continue(y/n):y
+Enter memory required for process 2 (in Bytes) – 275
+Memory is allocated for Process 2
+Do you want to continue(y/n):y
+Enter memory required for process 3 (in Bytes) – 550
+
+OUTPUT:
+Memory is Full
+Total Memory Available – 1000
+PROCESS ———MEMORY-ALLOCATED
+1 —————————400
+2 —————————275
+Total Memory Allocated is 675
+Total External Fragmentation is 325
+
+7 Lab Exercise (Submit as a report)
+
+• Implement a code to solve the Memory Management technique problem.
+
+Input:
+Enter the number of Blocks– 4
+Block 1 size: 280
+Block 2 size: 350
+Block 3 size: 300
+Block 4 size: 320
+Enter the number of processes – 4
+Enter memory required for process 1 – 275
+Enter memory required for process 2 – 400
+Enter memory required for process 3 – 290
+Enter memory required for process 4 – 293
+Output:
+
+© Dept. of Computer Science and Engineering, GUB
+
+8 Policy
+
+Copying from the Internet, classmate, seniors, or from any other source is strongly prohibited. 100% marks will
+be deducted if any such copying is detected.
+
+© Dept. of Computer Science and Engineering, GUB
+
+

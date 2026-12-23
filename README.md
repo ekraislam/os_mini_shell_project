@@ -192,15 +192,18 @@ fork() ──► Child: execvp() ──► Linux Program
 Cleaned Output returned to Browser Terminal
 ```
 
-### Quick Web Launch:
-- **Windows (WSL2) One-Click:** Double-click **`start_lab.bat`** in `mini-shell/` — builds `./minishell`, starts Flask in WSL2, and opens `http://127.0.0.1:8080`.
-- **Ubuntu / WSL2 Terminal:**
+### Quick Web Launch (Any PC — Auto-Setup + Offline Ready):
+- **Windows (WSL2) One-Click:** Double-click **`start_lab.bat`** in `mini-shell/` — auto-checks WSL2, installs missing Python deps (`.venv`) on first run, builds `./minishell`, starts Flask, and opens `http://127.0.0.1:8080`.
+- **Any Linux / WSL2 / macOS PC (One Command):**
   ```bash
+  git clone https://github.com/ekraislam/os_mini_shell_project.git
+  cd os_mini_shell_project
   ./start_lab.sh
   ```
+  On first run, `setup.sh` checks required tools (`gcc`, `make`, `python3`, `bc`, `awk`), creates `.venv` and installs `web/requirements.txt`, and compiles `./minishell` natively for that machine. After the first setup, it runs **100% offline**.
 - **Manual Launch:**
   ```bash
-  make && python3 web/app.py
+  ./setup.sh && .venv/bin/python web/app.py
   ```
 Open **`http://127.0.0.1:8080`** in your browser.
 
